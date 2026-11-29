@@ -14,6 +14,7 @@ public:
     double getWhOut() const;       // needed by T6 energy report
     double getEfficiency() const;  // percent, Wh out / Wh in
     double getCycleCount() const;  // equivalent full cycles (can be fractional)
+    void setCapacity(double capAh);  // match the pack after T1 reconfigures it
  
 private:
     double whIn;
