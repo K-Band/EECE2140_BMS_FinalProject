@@ -5,6 +5,7 @@
 #include <iomanip>
 #include <sstream>
  
+// Protection (Drew): Sets the default warning and fault limits.
 Protection::Protection() : faulted(false) {
     // Default limits for a typical Li-ion cell; adjust to match the cell parameters.
     warningLimits[OVER_VOLTAGE]  = 4.25;  faultLimits[OVER_VOLTAGE]  = 4.30;  // V per cell
@@ -14,6 +15,7 @@ Protection::Protection() : faulted(false) {
     warningLimits[LOW_SOC]       = 0.10;  faultLimits[LOW_SOC]       = 0.05;  // fraction
 }
  
+// Protection (Drew): Runs all five checks; latches the first fault and lists active warnings.
 Protection::Level Protection::check(const Pack& pack, double current) {
     static const char* units[NUM_CHECKS] = {"V", "V", "A", "C", "%"};
  
@@ -67,6 +69,7 @@ Protection::Level Protection::check(const Pack& pack, double current) {
     return OK;
 }
  
+// Protection (Drew): Changes one warning or fault limit; returns false if invalid.
 bool Protection::setLimit(int which, Level level, double value) {
     if (which < 0 || which >= NUM_CHECKS || value < 0.0) {
         return false;
@@ -81,6 +84,7 @@ bool Protection::setLimit(int which, Level level, double value) {
     return true;
 }
  
+// Protection (Drew): Returns one warning or fault limit.
 double Protection::getLimit(int which, Level level) const {
     if (which < 0 || which >= NUM_CHECKS) {
         return 0.0;
@@ -90,23 +94,28 @@ double Protection::getLimit(int which, Level level) const {
     return 0.0;
 }
  
+// Protection (Drew): Returns true while a fault is latched.
 bool Protection::isFaulted() const {
     return faulted;
 }
  
+// Protection (Drew): Clears the latched fault.
 void Protection::resetFault() {
     faulted = false;
     faultReason.clear();
 }
  
+// Protection (Drew): Returns the message describing the latched fault.
 std::string Protection::getFaultReason() const {
     return faultReason;
 }
  
+// Protection (Drew): Returns the warnings found by the last check.
 const std::vector<std::string>& Protection::getActiveWarnings() const {
     return activeWarnings;
 }
  
+// Protection (Drew): Returns the display name of a check, e.g. "Overvoltage".
 std::string Protection::getCheckName(int which) {
     switch (which) {
         case OVER_VOLTAGE:  return "Overvoltage";

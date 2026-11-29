@@ -1,12 +1,14 @@
-// energy_tracker.cpp - Wh in/out, efficiency, cycle count (Drew)
+// energy_tracker.cpp - Wh in/out, round-trip efficiency, and cycle count (Drew)
 #include "energy_tracker.h"
  
+// EnergyTracker (Drew): Starts all energy totals at zero for a pack of the given capacity.
 EnergyTracker::EnergyTracker(double capAh)
     : whIn(0.0),
       whOut(0.0),
       chargeThroughputAh(0.0),
       capacityAh(capAh) {}
  
+// EnergyTracker (Drew): Adds one time step of energy to Wh in (charging) or Wh out (discharging).
 void EnergyTracker::update(double voltage, double current, double dt) {
     double hours = dt / 3600.0;
  
@@ -18,15 +20,17 @@ void EnergyTracker::update(double voltage, double current, double dt) {
     }
 }
  
+// EnergyTracker (Drew): Returns total energy charged into the pack in Wh.
 double EnergyTracker::getWhIn() const {
     return whIn;
 }
  
+// EnergyTracker (Drew): Returns total energy discharged from the pack in Wh.
 double EnergyTracker::getWhOut() const {
     return whOut;
 }
  
-// Only meaningful after charging and discharging over the same SOC range.
+// EnergyTracker (Drew): Returns round-trip efficiency (Wh out / Wh in) in percent.
 double EnergyTracker::getEfficiency() const {
     if (whIn <= 0.0) {
         return 0.0;
@@ -34,7 +38,7 @@ double EnergyTracker::getEfficiency() const {
     return 100.0 * whOut / whIn;
 }
  
-// One cycle = one full capacity's worth of charge discharged.
+// EnergyTracker (Drew): Returns equivalent full cycles discharged.
 double EnergyTracker::getCycleCount() const {
     if (capacityAh <= 0.0) {
         return 0.0;

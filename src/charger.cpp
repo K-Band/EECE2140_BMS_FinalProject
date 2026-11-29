@@ -2,6 +2,7 @@
 #include "charger.h"
 #include "pack.h"
  
+// Charger (Drew): Stores the CC current, CV voltage, and cutoff current; starts in CC mode.
 Charger::Charger(double ccAmps, double cvVolts, double cutoffAmps)
     : ccCurrent(ccAmps),
       cvVoltage(cvVolts),
@@ -9,6 +10,7 @@ Charger::Charger(double ccAmps, double cvVolts, double cutoffAmps)
       mode(CC),
       current(0.0) {}
  
+// Charger (Drew): Returns this step's charge current (negative) from the CC-CV state machine.
 double Charger::getChargeCurrent(const Pack& pack) {
     const double cvGain = 5.0;  // A per V; lower this if CV oscillates
  
@@ -41,10 +43,12 @@ double Charger::getChargeCurrent(const Pack& pack) {
     return -current;
 }
  
+// Charger (Drew): Returns the current charger mode (CC, CV, or DONE).
 Charger::Mode Charger::getMode() const {
     return mode;
 }
  
+// Charger (Drew): Returns the charger mode as text for status output.
 std::string Charger::getModeName() const {
     switch (mode) {
         case CC:   return "CC";
@@ -54,10 +58,12 @@ std::string Charger::getModeName() const {
     return "UNKNOWN";
 }
  
+// Charger (Drew): Returns true once the charge current has tapered below the cutoff.
 bool Charger::isDone() const {
     return mode == DONE;
 }
  
+// Charger (Drew): Returns the charger to CC mode for a new charge.
 void Charger::reset() {
     mode = CC;
     current = 0.0;

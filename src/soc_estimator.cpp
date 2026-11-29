@@ -1,6 +1,7 @@
-// soc_estimator.cpp - coulomb-counting SOC estimator (Drew)
+// soc_estimator.cpp - coulomb-counting SOC estimator with simulated sensor noise and offset (Drew)
 #include "soc_estimator.h"
  
+// SocEstimator (Drew): Stores capacity and sensor noise/offset; seeds the random generator.
 SocEstimator::SocEstimator(double capAh, double noiseAmps, double offsetAmps, unsigned int seed)
     : estimatedSOC(1.0),
       capacityAh(capAh),
@@ -8,6 +9,7 @@ SocEstimator::SocEstimator(double capAh, double noiseAmps, double offsetAmps, un
       sensorOffset(offsetAmps),
       rng(seed) {}
  
+// SocEstimator (Drew): Measures current with noise and offset, then counts coulombs.
 void SocEstimator::update(double trueCurrent, double dt) {
     if (capacityAh <= 0.0) {
         return;
@@ -29,14 +31,17 @@ void SocEstimator::update(double trueCurrent, double dt) {
     if (estimatedSOC < 0.0) estimatedSOC = 0.0;
 }
  
+// SocEstimator (Drew): Returns the estimated SOC (0.0-1.0).
 double SocEstimator::getEstimate() const {
     return estimatedSOC;
 }
  
+// SocEstimator (Drew): Returns estimated SOC minus true SOC.
 double SocEstimator::getError(double trueSOC) const {
     return estimatedSOC - trueSOC;
 }
  
+// SocEstimator (Drew): Restarts the estimate at the given SOC.
 void SocEstimator::reset(double startSOC) {
     if (startSOC > 1.0) startSOC = 1.0;
     if (startSOC < 0.0) startSOC = 0.0;
