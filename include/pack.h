@@ -1,10 +1,10 @@
+// pack.h - series pack of identical cells (Kavi)
 #ifndef PACK_H
 #define PACK_H
 
 #include <vector>
 #include "cell.h"
 
-// Owner: Kavi
 // Cells connected in series. The same current flows through every cell,
 // and the pack voltage is the sum of the cell terminal voltages.
 class Pack {

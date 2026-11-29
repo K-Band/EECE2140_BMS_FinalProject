@@ -1,3 +1,4 @@
+// tasks.h - declarations of every menu task function (one per menu option) (Team)
 #ifndef TASKS_H
 #define TASKS_H
 

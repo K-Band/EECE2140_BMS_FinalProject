@@ -1,10 +1,10 @@
+// cell.h - one LG 18650HG2 cell: SOC, terminal voltage, temperature-dependent resistance (Kavi)
 #ifndef CELL_H
 #define CELL_H
 
 #include "ocv_table.h"
 #include "thermal_model.h"
 
-// Owner: Kavi
 // One LG 18650HG2 cell
 // Current sign convention (used everywhere in the project):
 //   current > 0  -> discharging (current leaves the cell)

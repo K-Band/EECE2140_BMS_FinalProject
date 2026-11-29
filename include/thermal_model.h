@@ -1,7 +1,7 @@
+// thermal_model.h - heating/cooling model for one cell (Kavi)
 #ifndef THERMAL_MODEL_H
 #define THERMAL_MODEL_H
 
-// Owner: Kavi
 // Lumped thermal model for one cell:
 //   T_next = T + (I^2 * R - k * (T - T_amb)) * dt / Cth
 class ThermalModel {
