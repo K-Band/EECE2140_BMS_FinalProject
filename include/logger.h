@@ -1,10 +1,10 @@
+// logger.h - per-time-step CSV data logger (Anthony)
 #ifndef LOGGER_H
 #define LOGGER_H
 
 #include <fstream>
 #include <string>
 
-// Owner: Anthony
 // Writes one CSV row per simulation time step when enabled.
 class Logger {
 public:

@@ -1,4 +1,4 @@
-// Owner: Drew - tests for Charger, SocEstimator, EnergyTracker, Protection, Contactor
+// test_control.cpp - assert-based tests for Charger, SocEstimator, EnergyTracker, Protection, Contactor (Drew)
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -9,6 +9,7 @@
 #include "protection.h"
 #include "contactor.h"
  
+// Control tests (Drew): Runs every Charger, SocEstimator, EnergyTracker, Protection, and Contactor test.
 int main() {
     //Charger tests
  

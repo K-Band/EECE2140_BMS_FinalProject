@@ -1,3 +1,4 @@
+// simulator.cpp - owns every subsystem and runs the fixed time-step loop (Anthony)
 #include "simulator.h"
 #include <iostream>
 #include <iomanip>
@@ -6,6 +7,7 @@
 using namespace std;
 
 
+// Simulator (Anthony): Creates every subsystem and starts the clock at 0 s.
 Simulator::Simulator(double timestep)
     : time(0.0), timestep(timestep), lastCurrent(0.0)
 {
@@ -13,6 +15,7 @@ Simulator::Simulator(double timestep)
 
 
 
+// Simulator (Anthony): Runs a CC-CV charge loop with periodic status output (used by tests; T3 has its own loop).
 void Simulator::runCharge()
 {
     cout << "\n===== Running Charge Cycle =====" << endl;
@@ -105,7 +108,7 @@ void Simulator::runCharge()
 
 
 
-// Run discharge cycle
+// T4 support (Anthony): Discharges with the selected load profile until low SOC, a fault, or the time limit.
 void Simulator::runDischarge()
 {
     cout << "\n===== Running Discharge =====" << endl;
@@ -187,7 +190,7 @@ void Simulator::runDischarge()
 }
 
 
-// Update the battery for one time step
+// Simulator (Anthony): Advances the whole system by one time step and applies protection.
 void Simulator::step(double current)
 {
     if (timestep <= 0 || !isfinite(current))
@@ -250,7 +253,7 @@ void Simulator::step(double current)
 }
 
 
-// Print battery status
+// Simulator (Anthony): Prints time, voltage, current, SOC bar, temperature, and status.
 void Simulator::printStatusLine() const
 {
     cout << fixed << setprecision(1);
@@ -294,61 +297,73 @@ void Simulator::printStatusLine() const
 }
 
 
+// Simulator (Anthony): Resets the simulation clock to 0 s.
 void Simulator::resetTime()
 {
     time = 0.0;
 }
 
+// Simulator (Anthony): Returns the simulation time in seconds.
 double Simulator::getTime() const
 {
     return time;
 }
 
+// Simulator (Anthony): Returns the time step in seconds.
 double Simulator::getTimestep() const
 {
     return timestep;
 }
 
+// Simulator (Anthony): Returns the pack.
 Pack& Simulator::getPack()
 {
     return pack;
 }
 
+// Simulator (Anthony): Returns the charger.
 Charger& Simulator::getCharger()
 {
     return charger;
 }
 
+// Simulator (Anthony): Returns the SOC estimator.
 SocEstimator& Simulator::getSocEstimator()
 {
     return socEstimator;
 }
 
+// Simulator (Anthony): Returns the energy tracker.
 EnergyTracker& Simulator::getEnergyTracker()
 {
     return energyTracker;
 }
 
+// Simulator (Anthony): Returns the protection system.
 Protection& Simulator::getProtection()
 {
     return protection;
 }
 
+// Simulator (Anthony): Returns the contactor.
 Contactor& Simulator::getContactor()
 {
     return contactor;
 }
 
+// Simulator (Anthony): Returns the load profile.
 LoadProfile& Simulator::getLoadProfile()
 {
     return loadProfile;
 }
 
+// Simulator (Anthony): Returns the CSV logger.
 Logger& Simulator::getLogger()
 {
     return logger;
 }
 
+// Simulator (Anthony): Returns the event log.
 EventLog& Simulator::getEventLog()
 {
     return eventLog;

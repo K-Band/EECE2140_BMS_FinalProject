@@ -1,10 +1,10 @@
+// event_log.h - timestamped log of charge/discharge and fault events (Anthony)
 #ifndef EVENT_LOG_H
 #define EVENT_LOG_H
 
 #include <string>
 #include <vector>
 
-// Owner: Anthony
 struct Event {
     double time;          // simulation time (s)
     std::string message;
