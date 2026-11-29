@@ -119,7 +119,6 @@ bool LoadProfile::loadCSV(const string& filename)
 
     type = ProfileType::CSV;
 
-    cout << "CSV load profile loaded." << endl;
     return true;
 }
 
