@@ -142,6 +142,7 @@ void Simulator::runDischarge()
         }
 
         double socLimit = protection.getLimit(Protection::LOW_SOC, Protection::WARNING);
+
         if (pack.getSOC() <= socLimit)
         {
             cout << "\nDischarge completed." << endl;
@@ -149,7 +150,8 @@ void Simulator::runDischarge()
             break;
         }
 
-        double current = loadProfile.getCurrent(time);
+        // Get current using elapsed discharge time
+        double current = loadProfile.getCurrent(time - startTime);
 
         if (!isfinite(current) || current < 0)
         {
