@@ -42,9 +42,11 @@ void configurePack(Simulator& sim)
     }
 
     double startSOC = startPercent / 100.0;
-    sim.getPack().configure(static_cast<int>(cells), capacityAh,
-                            resistanceMilliOhm / 1000.0, startSOC);
+    sim.getPack().configure(static_cast<int>(cells), capacityAh, resistanceMilliOhm / 1000.0, startSOC);
+    
+    sim.getSocEstimator().setCapacity(capacityAh);
     sim.getSocEstimator().reset(startSOC);
+    sim.getEnergyTracker().setCapacity(capacityAh);
 
     cout << "\nPack configured:\n";
     sim.getPack().printCellStatus();
