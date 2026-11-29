@@ -140,6 +140,19 @@ int main() {
     assert(!contactor.isClosed());
     contactor.close();
     assert(contactor.isClosed());
+
+    // Regression (bug B9): estimator and cycle count follow a reconfigured capacity.
+    // 1.5 A for 360 s on a 1.5 Ah pack removes 10% SOC and 0.1 full cycles.
+    SocEstimator resized(3.0, 0.0, 0.0);
+    resized.setCapacity(1.5);
+    resized.reset(1.0);
+    for (int i = 0; i < 360; i++) resized.update(1.5, 1.0);
+    assert(std::fabs(resized.getEstimate() - 0.9) < 1e-6);
+
+    EnergyTracker resizedEnergy(3.0);
+    resizedEnergy.setCapacity(1.5);
+    for (int i = 0; i < 360; i++) resizedEnergy.update(14.8, 1.5, 1.0);
+    assert(std::fabs(resizedEnergy.getCycleCount() - 0.1) < 1e-6);
  
     std::cout << "test_control: all tests passed\n";
     return 0;

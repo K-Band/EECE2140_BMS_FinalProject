@@ -41,3 +41,8 @@ double EnergyTracker::getCycleCount() const {
     }
     return chargeThroughputAh / capacityAh;
 }
+
+// EnergyTracker (Drew): Sets the capacity used for the cycle count (ignored if not positive).
+void EnergyTracker::setCapacity(double capAh) {
+    if (capAh > 0.0) capacityAh = capAh;
+}

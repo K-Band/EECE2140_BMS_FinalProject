@@ -42,3 +42,8 @@ void SocEstimator::reset(double startSOC) {
     if (startSOC < 0.0) startSOC = 0.0;
     estimatedSOC = startSOC;
 }
+
+// SocEstimator (Drew): Sets the capacity used for coulomb counting (ignored if not positive).
+void SocEstimator::setCapacity(double capAh) {
+    if (capAh > 0.0) capacityAh = capAh;
+}

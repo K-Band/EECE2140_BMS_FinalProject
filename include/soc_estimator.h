@@ -16,6 +16,7 @@ public:
     double getEstimate() const;
     double getError(double trueSOC) const;  // estimate minus true (fraction)
     void reset(double startSOC = 1.0);      // start the estimate at the pack's SOC
+    void setCapacity(double capAh);         // match the pack after T1 reconfigures it
  
 private:
     double estimatedSOC;
