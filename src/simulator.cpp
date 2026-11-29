@@ -146,7 +146,7 @@ void Simulator::runDischarge()
         if (pack.getSOC() <= socLimit)
         {
             cout << "\nDischarge completed." << endl;
-            cout << "Battery reached the low-SOC limit (" << socLimit * 100.0 << "%)." << endl;
+            cout << "Battery reached the low-SOC limit (" << fixed << setprecision(1) << socLimit * 100.0 << "%)." << endl;
             break;
         }
 
