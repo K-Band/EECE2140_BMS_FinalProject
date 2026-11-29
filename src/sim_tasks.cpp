@@ -186,7 +186,21 @@ void runScenario(Simulator& sim)
         return;
     }
 
-    sim.resetTime();
+    if (!sim.getContactor().isClosed())
+    {
+        cout << "Cannot start demo. Contactor is open." << endl;
+        return;
+    }
+
+    // Check if the battery has enough charge to run the demo
+    double socLimit = sim.getProtection().getLimit(
+        Protection::LOW_SOC, Protection::WARNING);
+
+    if (sim.getPack().getSOC() <= socLimit)
+    {
+        cout << "Cannot start demo. Battery is at or below the low-SOC limit." << endl;
+        return;
+    }
 
     cout << "\nInitial battery status:" << endl;
     sim.printStatusLine();
