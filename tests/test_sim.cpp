@@ -1,3 +1,4 @@
+// test_sim.cpp - tests for Simulator, LoadProfile, Logger, EventLog (Anthony)
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -11,7 +12,7 @@ int passed = 0;
 int failed = 0;
 
 
-// Check whether a test passed or failed
+// Test helper (Anthony): Prints PASS or FAIL for one test and updates the counts.
 void check(bool condition, string name)
 {
     if (condition)
@@ -27,13 +28,14 @@ void check(bool condition, string name)
 }
 
 
-// Compare decimal values
+// Test helper (Anthony): Returns true if two decimals are within a small tolerance.
 bool closeEnough(double a, double b)
 {
     return fabs(a - b) < 0.0001;
 }
 
 
+// Simulation tests (Anthony): Runs every Simulator, LoadProfile, Logger, and EventLog test.
 int main()
 {
     cout << "===== BMS SIMULATION TESTS =====" << endl;

@@ -1,3 +1,4 @@
+// simulator.h - owns every subsystem and runs the fixed time-step loop (Anthony)
 #ifndef SIMULATOR_H
 #define SIMULATOR_H
 
@@ -11,7 +12,6 @@
 #include "logger.h"
 #include "event_log.h"
 
-// Owner: Anthony
 // Owns one of every subsystem and runs the fixed time-step loop.
 // Each step: get current -> check contactor -> update pack -> update estimator
 //            -> update energy -> check protection -> log.

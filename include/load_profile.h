@@ -1,10 +1,10 @@
+// load_profile.h - constant, pulsed, and CSV discharge current profiles (Anthony)
 #ifndef LOAD_PROFILE_H
 #define LOAD_PROFILE_H
 
 #include <string>
 #include <vector>
 
-// Owner: Anthony
 enum class ProfileType { CONSTANT, PULSED, CSV };
 
 // Discharge current as a function of time. Currents are positive (discharge).

@@ -1,3 +1,4 @@
+// load_profile.cpp - constant, pulsed, and CSV discharge current profiles (Anthony)
 
 #include "load_profile.h"
 #include <iostream>
@@ -8,7 +9,7 @@
 using namespace std;
 
 
-// Default load profile
+// LoadProfile (Anthony): Starts with a 3 A constant-current profile.
 LoadProfile::LoadProfile()
     : type(ProfileType::CONSTANT),
       constantCurrent(3.0),
@@ -19,7 +20,7 @@ LoadProfile::LoadProfile()
 }
 
 
-// Set constant discharge current
+// LoadProfile (Anthony): Selects a constant discharge current.
 void LoadProfile::setConstant(double current)
 {
     type = ProfileType::CONSTANT;
@@ -27,7 +28,7 @@ void LoadProfile::setConstant(double current)
 }
 
 
-// Set pulsed discharge current
+// LoadProfile (Anthony): Selects a pulsed current: high for half the period, low for the other half.
 void LoadProfile::setPulsed(double highCurrent, double lowCurrent, double period)
 {
     type = ProfileType::PULSED;
@@ -37,7 +38,7 @@ void LoadProfile::setPulsed(double highCurrent, double lowCurrent, double period
 }
 
 
-// Load current values from CSV file
+// LoadProfile (Anthony): Loads time,current rows from a CSV file; returns false if the file is invalid.
 bool LoadProfile::loadCSV(const string& filename)
 {
     ifstream file(filename);
@@ -123,7 +124,7 @@ bool LoadProfile::loadCSV(const string& filename)
 }
 
 
-// Get current based on selected profile
+// LoadProfile (Anthony): Returns the discharge current at the given time into the run.
 double LoadProfile::getCurrent(double time) const
 {
     if (type == ProfileType::CONSTANT)
@@ -175,7 +176,7 @@ double LoadProfile::getCurrent(double time) const
 }
 
 
-// Return the selected profile type
+// LoadProfile (Anthony): Returns the selected profile type.
 ProfileType LoadProfile::getType() const
 {
     return type;

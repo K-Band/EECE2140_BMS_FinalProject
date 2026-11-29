@@ -1,3 +1,4 @@
+// main.cpp - program entry point and main menu loop (Anthony)
 
 #include <iostream>
 #include <limits>
@@ -6,6 +7,7 @@
 #include "simulator.h"
 #include "tasks.h"
 
+// Main menu (Anthony): Prints the list of menu options.
 void printMenu() {
     std::cout << "\n===== BMS SIMULATOR =====\n"
               << " 1. Configure pack\n"
@@ -22,6 +24,7 @@ void printMenu() {
               << "Select an option: ";
 }
 
+// Main menu (Anthony): Runs the menu loop and calls one task per option.
 int main() {
     Simulator sim;
     int choice = -1;

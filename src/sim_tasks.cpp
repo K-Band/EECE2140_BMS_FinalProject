@@ -1,3 +1,4 @@
+// sim_tasks.cpp - menu tasks T4, T8, T9, T10, T0 (Anthony)
 #include <iostream>
 #include <string>
 #include <limits>
@@ -8,7 +9,7 @@
 using namespace std;
 
 
-// Task 4 - Run discharge cycle
+// T4 Run discharge (Anthony): Asks for a constant, pulsed, or CSV load, then runs the discharge.
 void dischargeCycle(Simulator& sim)
 {
     int choice;
@@ -129,7 +130,7 @@ void dischargeCycle(Simulator& sim)
 }
 
 
-// Task 8 - View event log
+// T8 View event log (Anthony): Prints every recorded event.
 void viewEvents(Simulator& sim)
 {
     cout << "\n===== Event Log =====" << endl;
@@ -141,7 +142,7 @@ void viewEvents(Simulator& sim)
 }
 
 
-// Task 9 - Enable or disable CSV logging
+// T9 Toggle CSV logging (Anthony): Turns CSV logging on (asking for a file name) or off.
 void toggleLog(Simulator& sim)
 {
     string filename;
@@ -199,7 +200,7 @@ void toggleLog(Simulator& sim)
 }
 
 
-// Task 10 - Run demo scenario
+// T10 Run demo scenario (Anthony): Runs a 3 A demo discharge from the present state and shows the event log.
 void runScenario(Simulator& sim)
 {
     cout << "\n===== BMS Demo Scenario =====" << endl;
@@ -242,7 +243,7 @@ void runScenario(Simulator& sim)
 }
 
 
-// Task 0 - Exit program
+// T0 Exit (Anthony): Closes the log file before the program exits.
 void exitProgram(Simulator& sim)
 {
     sim.getLogger().disable();
