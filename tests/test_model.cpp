@@ -1,9 +1,10 @@
-// Owner: Kavi — tests for Cell, Pack, OcvTable, ThermalModel
+// test_model.cpp - assert-based tests for Cell, Pack, OcvTable, ThermalModel (Kavi)
 #include <cassert>
 #include <cmath>
 #include <iostream>
 #include "pack.h"
 
+// Model tests (Kavi): Runs every OcvTable, Cell, ThermalModel, and Pack test.
 int main() {
     Pack pack;
     pack.configure(4, 3.0, 0.02, 1.0);

@@ -1,3 +1,4 @@
+# Makefile - builds ./bms and the tests in tests/ (Team)
 CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -Iinclude
 BUILD    := build

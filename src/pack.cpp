@@ -1,32 +1,33 @@
+// pack.cpp - series pack of identical cells (Kavi)
 #include "pack.h"
 #include <iostream>
 #include <iomanip>
 
-// Creates a default 4-cell, 3.0 Ah, 20 mOhm pack at full charge.
+// Pack (Kavi): Creates a default 4-cell, 3.0 Ah, 20 mOhm pack at full charge.
 Pack::Pack() : numSeries(0) {
     configure(4, 3.0, 0.02, 1.0);
 }
 
-// Rebuilds the pack with the given number of identical cells.
+// Pack (Kavi): Rebuilds the pack with the given number of identical cells.
 void Pack::configure(int numCells, double capacityAh, double resistance, double startSOC) {
     if (numCells < 1) numCells = 1;
     numSeries = numCells;
     cells.assign(numCells, Cell(capacityAh, resistance, startSOC));
 }
 
-// Applies the same current to every cell for one time step.
+// Pack (Kavi): Applies the same current to every cell for one time step.
 void Pack::applyCurrent(double current, double dt) {
     for (Cell& c : cells) c.update(current, dt);
 }
 
-// Returns the total pack voltage as the sum of all cell voltages.
+// Pack (Kavi): Returns the total pack voltage as the sum of all cell voltages.
 double Pack::getVoltage() const {
     double total = 0.0;
     for (const Cell& c : cells) total += c.getTerminalVoltage();
     return total;
 }
 
-// Returns the highest cell voltage in the pack.
+// Pack (Kavi): Returns the highest cell voltage in the pack.
 double Pack::getMaxCellVoltage() const {
     if (cells.empty()) return 0.0;
     double maxV = cells[0].getTerminalVoltage();
@@ -36,7 +37,7 @@ double Pack::getMaxCellVoltage() const {
     return maxV;
 }
 
-// Returns the lowest cell voltage in the pack.
+// Pack (Kavi): Returns the lowest cell voltage in the pack.
 double Pack::getMinCellVoltage() const {
     if (cells.empty()) return 0.0;
     double minV = cells[0].getTerminalVoltage();
@@ -46,7 +47,7 @@ double Pack::getMinCellVoltage() const {
     return minV;
 }
 
-// Returns the temperature of the hottest cell.
+// Pack (Kavi): Returns the temperature of the hottest cell.
 double Pack::getMaxTemperature() const {
     if (cells.empty()) return 0.0;
     double maxT = cells[0].getTemperature();
@@ -56,7 +57,7 @@ double Pack::getMaxTemperature() const {
     return maxT;
 }
 
-// Returns the average SOC of all cells.
+// Pack (Kavi): Returns the average SOC of all cells.
 double Pack::getSOC() const {
     if (cells.empty()) return 0.0;
     double total = 0.0;
@@ -64,13 +65,13 @@ double Pack::getSOC() const {
     return total / cells.size();
 }
 
-// Returns the pack capacity in amp-hours.
+// Pack (Kavi): Returns the pack capacity in amp-hours.
 double Pack::getCapacity() const { return cells.empty() ? 0.0 : cells[0].getCapacity(); }
 
-// Returns the number of cells in series.
+// Pack (Kavi): Returns the number of cells in series.
 int Pack::getNumCells() const { return numSeries; }
 
-// Prints a table of each cell's voltage, SOC, and temperature.
+// Pack (Kavi): Prints a table of each cell's voltage, SOC, and temperature.
 void Pack::printCellStatus() const {
     std::cout << std::fixed << std::setprecision(3);
     std::cout << "Cell   Voltage (V)   SOC (%)   Temp (C)\n";
