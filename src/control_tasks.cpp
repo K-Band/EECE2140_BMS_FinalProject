@@ -11,6 +11,7 @@
 #include "energy_tracker.h"
 #include "protection.h"
 #include "contactor.h"
+#include "event_log.h"
 
 using namespace std;
 
@@ -21,20 +22,22 @@ static bool readNumber(T& value)
     if (cin >> value) return true;
     if (cin.eof()) return false;
     cin.clear();
+
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "Please enter a number." << endl;
     return false;
 }
 
-// T3: run a CC-CV charge quietly, then print one summary
-// Uses its own loop with sim.step() instead of sim.runCharge(), so there is
-// no per-step output, and it always stops on a fault or a time limit.
+/* T3: run a CC-CV charge quietly, then print one summary
+ Uses its own loop with sim.step() instead of sim.runCharge(), so there is
+ no per-step output, and it always stops on a fault or a time limit. */
 void chargeCycle(Simulator& sim)
 {
     Pack& pack = sim.getPack();
     Charger& charger = sim.getCharger();
     EnergyTracker& energy = sim.getEnergyTracker();
     Protection& prot = sim.getProtection();
+    EventLog& events = sim.getEventLog();
 
     if (prot.isFaulted()) {
         cout << "Cannot charge: " << prot.getFaultReason() << endl;
@@ -53,6 +56,7 @@ void chargeCycle(Simulator& sim)
 
     cout << "Charging..." << endl;
     charger.reset();
+    events.add(sim.getTime(), "Charge cycle started");
     while (!charger.isDone() && !prot.isFaulted() && steps < maxSteps) {
         double current = charger.getChargeCurrent(pack);
         if (charger.getMode() == Charger::CV && cvStartTime < 0.0) {
@@ -61,6 +65,8 @@ void chargeCycle(Simulator& sim)
         sim.step(current);
         steps++;
     }
+
+    events.add(sim.getTime(), "Charge cycle ended");
 
     double minutes = (sim.getTime() - startTime) / 60.0;
 
@@ -228,6 +234,7 @@ void setThresholds(Simulator& sim)
                     cout << "Contactor stays open." << endl;
                 } else {
                     sim.getContactor().close();
+                    sim.getEventLog().add(sim.getTime(), "Fault reset; contractor closed");
                     cout << "Fault cleared. Contactor closed." << endl;
                 }
                 break;
