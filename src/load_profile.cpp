@@ -1,3 +1,4 @@
+
 #include "load_profile.h"
 #include <iostream>
 #include <fstream>
@@ -100,7 +101,14 @@ bool LoadProfile::loadCSV(const string& filename)
 
     file.close();
 
-    if (times.empty() || times[0] != 0)
+    // Check if CSV contains any load data
+    if (times.empty())
+    {
+        cout << "CSV file is empty or contains no data." << endl;
+        return false;
+    }
+
+    if (times[0] != 0)
     {
         cout << "CSV must start at time 0." << endl;
         return false;
@@ -111,7 +119,6 @@ bool LoadProfile::loadCSV(const string& filename)
 
     type = ProfileType::CSV;
 
-    cout << "CSV load profile loaded." << endl;
     return true;
 }
 

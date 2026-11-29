@@ -68,6 +68,28 @@ int main()
     check(closeEnough(load.getCurrent(30), 0.0), "CSV stops at 30 s");
     check(!load.loadCSV("missing_test_sim.csv"), "Reject missing CSV file");
 
+    // Test CSV discharge after simulation time has already advanced
+    Simulator csvSim;
+
+    csvSim.getPack().configure(4, 3.0, 0.02, 0.80);
+    csvSim.getSocEstimator().reset(0.80);
+
+    for (int i = 0; i < 60; i++)
+    {
+        csvSim.step(3.0);
+    }
+
+    check(closeEnough(csvSim.getTime(), 60.0), "CSV test starts at 60 s");
+    check(csvSim.getLoadProfile().loadCSV("test_sim_load.csv"), "Load CSV for elapsed time test");
+
+    double csvStartTime = csvSim.getTime();
+    double csvStartingSOC = csvSim.getPack().getSOC();
+
+    csvSim.runDischarge();
+
+    check(closeEnough(csvSim.getTime() - csvStartTime, 30.0), "CSV discharge runs for 30 s using elapsed time");
+    check(csvSim.getPack().getSOC() < csvStartingSOC, "CSV discharge reduces SOC after prior simulation");
+
     remove("test_sim_load.csv");
 
     // Test one simulation step

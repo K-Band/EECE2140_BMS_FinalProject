@@ -142,14 +142,16 @@ void Simulator::runDischarge()
         }
 
         double socLimit = protection.getLimit(Protection::LOW_SOC, Protection::WARNING);
+
         if (pack.getSOC() <= socLimit)
         {
             cout << "\nDischarge completed." << endl;
-            cout << "Battery reached the low-SOC limit (" << socLimit * 100.0 << "%)." << endl;
+            cout << "Battery reached the low-SOC limit (" << fixed << setprecision(1) << socLimit * 100.0 << "%)." << endl;
             break;
         }
 
-        double current = loadProfile.getCurrent(time);
+        // Get current using elapsed discharge time
+        double current = loadProfile.getCurrent(time - startTime);
 
         if (!isfinite(current) || current < 0)
         {

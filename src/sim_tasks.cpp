@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <limits>
+#include <fstream>
 #include "tasks.h"
 #include "simulator.h"
 
@@ -144,6 +145,7 @@ void viewEvents(Simulator& sim)
 void toggleLog(Simulator& sim)
 {
     string filename;
+    string overwrite;
 
     cout << "\n===== CSV Logging =====" << endl;
 
@@ -155,11 +157,33 @@ void toggleLog(Simulator& sim)
     else
     {
         cout << "Enter filename (0 for default): ";
-        cin >> filename;
+
+        if (!(cin >> filename))
+        {
+            return;
+        }
 
         if (filename == "0")
         {
             filename = "bms_log.csv";
+        }
+
+        // Check if the file already exists
+        ifstream existingFile(filename);
+
+        if (existingFile.is_open())
+        {
+            existingFile.close();
+
+            cout << "File already exists." << endl;
+            cout << "Do you want to overwrite it? (y/n): ";
+            cin >> overwrite;
+
+            if (overwrite != "y" && overwrite != "Y")
+            {
+                cout << "CSV logging cancelled. Existing file was not modified." << endl;
+                return;
+            }
         }
 
         if (sim.getLogger().enable(filename))
@@ -186,7 +210,21 @@ void runScenario(Simulator& sim)
         return;
     }
 
-    sim.resetTime();
+    if (!sim.getContactor().isClosed())
+    {
+        cout << "Cannot start demo. Contactor is open." << endl;
+        return;
+    }
+
+    // Check if the battery has enough charge to run the demo
+    double socLimit = sim.getProtection().getLimit(
+        Protection::LOW_SOC, Protection::WARNING);
+
+    if (sim.getPack().getSOC() <= socLimit)
+    {
+        cout << "Cannot start demo. Battery is at or below the low-SOC limit." << endl;
+        return;
+    }
 
     cout << "\nInitial battery status:" << endl;
     sim.printStatusLine();

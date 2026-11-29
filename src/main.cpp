@@ -1,5 +1,8 @@
+
 #include <iostream>
 #include <limits>
+#include <string>
+#include <sstream>
 #include "simulator.h"
 #include "tasks.h"
 
@@ -25,10 +28,17 @@ int main() {
 
     while (choice != 0) {
         printMenu();
-        if (!(std::cin >> choice)) {
-            if (std::cin.eof()) break;
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+        std::string input;
+        char extra;
+
+        if (!std::getline(std::cin >> std::ws, input)) {
+            break;
+        }
+
+        std::stringstream ss(input);
+
+        if (!(ss >> choice) || (ss >> extra)) {
             std::cout << "Please enter a number.\n";
             choice = -1;
             continue;
