@@ -1,4 +1,4 @@
-// ocv_table.h - open-circuit voltage vs. SOC lookup table with linear interpolation (Kavi
+// ocv_table.h - open-circuit voltage vs. SOC lookup table with linear interpolation (Kavi)
 #ifndef OCV_TABLE_H
 #define OCV_TABLE_H
 
