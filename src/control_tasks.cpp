@@ -1,4 +1,4 @@
-// control_tasks.cpp - T3, T5, T6, T7 (Drew)
+// control_tasks.cpp - menu tasks T3, T5, T6, T7 (Drew)
 #include <iostream>
 #include <iomanip>
 #include <limits>
@@ -11,30 +11,33 @@
 #include "energy_tracker.h"
 #include "protection.h"
 #include "contactor.h"
+#include "event_log.h"
 
 using namespace std;
 
-// Reads a number from the user. On bad input, clears it and returns false.
+// T3-T7 helper (Drew): Reads a number; on bad input clears it and returns false.
 template <typename T>
 static bool readNumber(T& value)
 {
     if (cin >> value) return true;
     if (cin.eof()) return false;
     cin.clear();
+
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "Please enter a number." << endl;
     return false;
 }
 
-// T3: run a CC-CV charge quietly, then print one summary
-// Uses its own loop with sim.step() instead of sim.runCharge(), so there is
-// no per-step output, and it always stops on a fault or a time limit.
+/* T3: run a CC-CV charge quietly, then print one summary
+ Uses its own loop with sim.step() instead of sim.runCharge(), so there is
+ no per-step output, and it always stops on a fault or a time limit. */
 void chargeCycle(Simulator& sim)
 {
     Pack& pack = sim.getPack();
     Charger& charger = sim.getCharger();
     EnergyTracker& energy = sim.getEnergyTracker();
     Protection& prot = sim.getProtection();
+    EventLog& events = sim.getEventLog();
 
     if (prot.isFaulted()) {
         cout << "Cannot charge: " << prot.getFaultReason() << endl;
@@ -53,6 +56,7 @@ void chargeCycle(Simulator& sim)
 
     cout << "Charging..." << endl;
     charger.reset();
+    events.add(sim.getTime(), "Charge cycle started");
     while (!charger.isDone() && !prot.isFaulted() && steps < maxSteps) {
         double current = charger.getChargeCurrent(pack);
         if (charger.getMode() == Charger::CV && cvStartTime < 0.0) {
@@ -61,6 +65,8 @@ void chargeCycle(Simulator& sim)
         sim.step(current);
         steps++;
     }
+
+    events.add(sim.getTime(), "Charge cycle ended");
 
     double minutes = (sim.getTime() - startTime) / 60.0;
 
@@ -83,7 +89,7 @@ void chargeCycle(Simulator& sim)
     cout << "Energy added: " << energy.getWhIn() - startWhIn << " Wh" << endl;
 }
 
-// T5: compare the coulomb-counted estimate with the true SOC
+// T5 Show SOC estimate (Drew): Compares the coulomb-counted estimate with the true SOC.
 void showSOC(Simulator& sim)
 {
     double trueSOC = sim.getPack().getSOC();
@@ -97,7 +103,7 @@ void showSOC(Simulator& sim)
     cout << "(Negative error means the estimate is below the true SOC.)" << endl;
 }
 
-// T6: energy in/out, efficiency, and cycle count
+// T6 Show energy report (Drew): Prints energy in/out, efficiency, and cycle count.
 void reportEnergy(Simulator& sim)
 {
     EnergyTracker& energy = sim.getEnergyTracker();
@@ -121,7 +127,7 @@ void reportEnergy(Simulator& sim)
     cout << "Cycle count: " << setw(9) << energy.getCycleCount() << " equivalent full cycles" << endl;
 }
 
-// Prints every limit plus the current fault and warning status (used by T7)
+// T7 helper (Drew): Prints every protection limit plus the current fault and warning status.
 static void printLimits(Protection& prot)
 {
     const char* units[Protection::NUM_CHECKS] = {"V", "V", "A", "C", "%"};
@@ -154,7 +160,7 @@ static void printLimits(Protection& prot)
     }
 }
 
-// T7: view and change protection limits, and reset a latched fault
+// T7 Set protection thresholds (Drew): Views and changes protection limits, and resets a latched fault.
 void setThresholds(Simulator& sim)
 {
     Protection& prot = sim.getProtection();
@@ -228,6 +234,7 @@ void setThresholds(Simulator& sim)
                     cout << "Contactor stays open." << endl;
                 } else {
                     sim.getContactor().close();
+                    sim.getEventLog().add(sim.getTime(), "Fault reset; contactor closed");
                     cout << "Fault cleared. Contactor closed." << endl;
                 }
                 break;
