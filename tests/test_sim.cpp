@@ -4,6 +4,7 @@
 #include <string>
 #include <cmath>
 #include <cstdio>
+#include <sstream>
 #include "simulator.h"
 
 using namespace std;
@@ -12,17 +13,16 @@ int passed = 0;
 int failed = 0;
 
 
-// Test helper (Anthony): Prints PASS or FAIL for one test and updates the counts.
+// Test helper (Anthony): Counts one test; prints only failures (to cerr, so they show even while cout is silenced).
 void check(bool condition, string name)
 {
     if (condition)
     {
-        cout << "PASS: " << name << endl;
         passed++;
     }
     else
     {
-        cout << "FAIL: " << name << endl;
+        cerr << "FAIL: " << name << endl;
         failed++;
     }
 }
@@ -38,7 +38,9 @@ bool closeEnough(double a, double b)
 // Simulation tests (Anthony): Runs every Simulator, LoadProfile, Logger, and EventLog test.
 int main()
 {
-    cout << "===== BMS SIMULATION TESTS =====" << endl;
+    // Silence the simulator's own console output so the run matches the other test files
+    ostringstream quiet;
+    streambuf* originalCout = cout.rdbuf(quiet.rdbuf());
 
     // Test constant-current load profile
     LoadProfile load;
@@ -168,7 +170,6 @@ int main()
 
     double initialSOC = fullSim.getPack().getSOC();
 
-    cout << "\n===== FULL DISCHARGE TEST =====" << endl;
 
     fullSim.runDischarge();
 
@@ -224,7 +225,6 @@ int main()
 
     double initialChargeSOC = fullCharge.getPack().getSOC();
 
-    cout << "\n===== FULL CHARGE TEST =====" << endl;
 
     fullCharge.runCharge();
 
@@ -245,16 +245,15 @@ int main()
     check(closeEnough(blockedCharge.getTime(), 0), "Open contactor blocks charging");
 
 
-    // Display test results
-    cout << "\n===== TEST SUMMARY =====" << endl;
-    cout << "Passed: " << passed << endl;
-    cout << "Failed: " << failed << endl;
+    // Restore normal output and print a one-line result
+    cout.rdbuf(originalCout);
 
     if (failed == 0)
     {
-        cout << "All simulation tests passed!" << endl;
+        cout << "test_sim: all tests passed" << endl;
         return 0;
     }
 
+    cout << "test_sim: " << failed << " of " << (passed + failed) << " tests failed" << endl;
     return 1;
 }
