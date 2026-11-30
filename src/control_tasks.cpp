@@ -1,4 +1,4 @@
-// control_tasks.cpp - T3, T5, T6, T7 (Drew)
+// control_tasks.cpp - menu tasks T3, T5, T6, T7 (Drew)
 #include <iostream>
 #include <iomanip>
 #include <limits>
@@ -15,7 +15,7 @@
 
 using namespace std;
 
-// Reads a number from the user. On bad input, clears it and returns false.
+// T3-T7 helper (Drew): Reads a number; on bad input clears it and returns false.
 template <typename T>
 static bool readNumber(T& value)
 {
@@ -89,7 +89,7 @@ void chargeCycle(Simulator& sim)
     cout << "Energy added: " << energy.getWhIn() - startWhIn << " Wh" << endl;
 }
 
-// T5: compare the coulomb-counted estimate with the true SOC
+// T5 Show SOC estimate (Drew): Compares the coulomb-counted estimate with the true SOC.
 void showSOC(Simulator& sim)
 {
     double trueSOC = sim.getPack().getSOC();
@@ -103,7 +103,7 @@ void showSOC(Simulator& sim)
     cout << "(Negative error means the estimate is below the true SOC.)" << endl;
 }
 
-// T6: energy in/out, efficiency, and cycle count
+// T6 Show energy report (Drew): Prints energy in/out, efficiency, and cycle count.
 void reportEnergy(Simulator& sim)
 {
     EnergyTracker& energy = sim.getEnergyTracker();
@@ -127,7 +127,7 @@ void reportEnergy(Simulator& sim)
     cout << "Cycle count: " << setw(9) << energy.getCycleCount() << " equivalent full cycles" << endl;
 }
 
-// Prints every limit plus the current fault and warning status (used by T7)
+// T7 helper (Drew): Prints every protection limit plus the current fault and warning status.
 static void printLimits(Protection& prot)
 {
     const char* units[Protection::NUM_CHECKS] = {"V", "V", "A", "C", "%"};
@@ -160,7 +160,7 @@ static void printLimits(Protection& prot)
     }
 }
 
-// T7: view and change protection limits, and reset a latched fault
+// T7 Set protection thresholds (Drew): Views and changes protection limits, and resets a latched fault.
 void setThresholds(Simulator& sim)
 {
     Protection& prot = sim.getProtection();
@@ -234,7 +234,7 @@ void setThresholds(Simulator& sim)
                     cout << "Contactor stays open." << endl;
                 } else {
                     sim.getContactor().close();
-                    sim.getEventLog().add(sim.getTime(), "Fault reset; contractor closed");
+                    sim.getEventLog().add(sim.getTime(), "Fault reset; contactor closed");
                     cout << "Fault cleared. Contactor closed." << endl;
                 }
                 break;
