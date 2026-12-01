@@ -1,18 +1,20 @@
 // cell.cpp - one LG 18650HG2 cell: SOC, terminal voltage, temperature-dependent resistance (Kavi)
 #include "cell.h"
 
+using namespace CellParams;
+
 // Cell (Kavi): Creates a cell with the given capacity, resistance, and starting SOC at 25 C.
 Cell::Cell(double capacityAh, double baseResistance, double startSOC)
     : capacityAh(capacityAh), soc(startSOC), baseResistance(baseResistance),
-      temperature(25.0), presentCurrent(0.0) {}
+      temperature(AMBIENT_TEMP_C), presentCurrent(0.0) {}
 
 // Cell (Kavi): Advances SOC and temperature by one time step.
 void Cell::update(double current, double dt) {
     presentCurrent = current;
     
-    soc -= current * dt / (3600 * capacityAh);
-    if(soc < 0) soc = 0;
-    if(soc > 1.0) soc = 1.0;
+    soc -= current * dt / (SECONDS_PER_HOUR * capacityAh);   // A*s to Ah, as a fraction of capacity
+    if(soc < 0.0) soc = 0.0;
+    if(soc > FULL_SOC) soc = FULL_SOC;
 
     temperature = thermal.step(temperature, current, getResistance(), dt);
 }
@@ -27,11 +29,10 @@ double Cell::getOCV() const { return ocvTable.lookup(soc); }
 
 // Cell (Kavi): Returns internal resistance, adjusted linearly for temperature.
 double Cell::getResistance() const {
-    const double alpha = 0.01; // change in resistance per deg C
-    
-    double r = baseResistance * (1.0 + alpha * (25.0 - temperature));
-    if(r < 0.5 * baseResistance) r = 0.5 * baseResistance; // floor for change in resistance
-    
+    // R(T) = R25 * (1 + alpha * (25 C - T))
+    double r = baseResistance * (1.0 + RESISTANCE_TEMP_COEFF_PER_C * (REFERENCE_TEMP_C - temperature));
+    if(r < MIN_RESISTANCE_FRACTION * baseResistance) r = MIN_RESISTANCE_FRACTION * baseResistance;
+
     return r;
 }
 

@@ -48,7 +48,7 @@ Battery reached the low-SOC limit (10.0%).
 
 ===== Discharge Finished =====
 Time: 3240.0 s
-Voltage: 13.6 V
+Voltage: 12.9 V
 Current: 3.0 A
 SOC: 10.0%
 Temperature: 26.8 C
@@ -96,7 +96,7 @@ A sample drive-cycle style load profile is included: choose option 4, then 3, an
 EECE2140_BMS_FinalProject/
 ├── Makefile
 ├── README.md
-├── include/                class headers + tasks.h
+├── include/                class headers + tasks.h + cell parameters
 ├── src/
 │   ├── main.cpp            menu loop (switch statement)
 │   ├── model_tasks.cpp     T1–T2 (Kavi)

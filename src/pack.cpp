@@ -3,9 +3,10 @@
 #include <iostream>
 #include <iomanip>
 
-// Pack (Kavi): Creates a default 4-cell, 3.0 Ah, 20 mOhm pack at full charge.
+// Pack (Kavi): Creates the default 4-cell HG2 pack (3.0 Ah, 20 mOhm) at full charge.
 Pack::Pack() : numSeries(0) {
-    configure(4, 3.0, 0.02, 1.0);
+    configure(CellParams::DEFAULT_SERIES_CELLS, CellParams::CELL_CAPACITY_AH,
+              CellParams::CELL_RESISTANCE_OHM, CellParams::FULL_SOC);
 }
 
 // Pack (Kavi): Rebuilds the pack with the given number of identical cells.
@@ -78,11 +79,11 @@ void Pack::printCellStatus() const {
     for (size_t i = 0; i < cells.size(); i++) {
         std::cout << std::setw(4)  << i + 1
                   << std::setw(14) << cells[i].getTerminalVoltage()
-                  << std::setw(10) << std::setprecision(1) << cells[i].getSOC() * 100.0
+                  << std::setw(10) << std::setprecision(1) << cells[i].getSOC() * CellParams::PERCENT_PER_UNIT
                   << std::setw(11) << cells[i].getTemperature()
                   << std::setprecision(3) << "\n";
     }
     std::cout << "Pack: " << getVoltage() << " V, "
-              << std::setprecision(1) << getSOC() * 100.0 << "% SOC, max "
+              << std::setprecision(1) << getSOC() * CellParams::PERCENT_PER_UNIT << "% SOC, max "
               << getMaxTemperature() << " C\n";
 }

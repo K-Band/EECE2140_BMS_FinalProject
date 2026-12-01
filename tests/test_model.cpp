@@ -16,13 +16,13 @@ int main() {
     
     //OCV TESTS
     // Exact table points return the table value
-    assert(std::fabs(table.lookup(0.50) - 3.72) < 1e-9);
+    assert(std::fabs(table.lookup(0.50) - 3.725) < 1e-9);
 
-    // Halfway between 30% (3.61) and 40% (3.66) is 3.635
-    assert(std::fabs(table.lookup(0.35) - 3.635) < 1e-9);
+    // Halfway between 30% (3.568) and 40% (3.646) is 3.607
+    assert(std::fabs(table.lookup(0.35) - 3.607) < 1e-9);
 
     // Values outside 0-1 clamp to the ends
-    assert(std::fabs(table.lookup(-0.2) - 3.00) < 1e-9);
+    assert(std::fabs(table.lookup(-0.2) - 2.803) < 1e-9);
     assert(std::fabs(table.lookup(1.5) - 4.20) < 1e-9);
 
     // OCV always increases with SOC
@@ -74,8 +74,8 @@ int main() {
     p.configure(4, 3.0, 0.02, 0.5);
     assert(p.getNumCells() == 4);
 
-    // At rest, pack voltage = 4 x OCV at 50% = 4 x 3.72 = 14.88 V
-    assert(std::fabs(p.getVoltage() - 14.88) < 1e-6);
+    // At rest, pack voltage = 4 x OCV at 50% = 4 x 3.725 = 14.90 V
+    assert(std::fabs(p.getVoltage() - 14.90) < 1e-6);
 
     // Average SOC starts at 50%
     assert(std::fabs(p.getSOC() - 0.5) < 1e-9);
