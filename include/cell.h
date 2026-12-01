@@ -2,6 +2,7 @@
 #ifndef CELL_H
 #define CELL_H
 
+#include "cell_params.h"
 #include "ocv_table.h"
 #include "thermal_model.h"
 
@@ -11,14 +12,30 @@
 //   current < 0  -> charging    (current enters the cell)
 class Cell {
 public:
-    Cell(double capacityAh = 3.0, double baseResistance = 0.02, double startSOC = 1.0);
+    // capacityAh: Ah; baseResistance: ohms at 25 C; startSOC: 0.0-1.0. Starts at ambient temperature.
+    Cell(double capacityAh = CellParams::CELL_CAPACITY_AH,
+         double baseResistance = CellParams::CELL_RESISTANCE_OHM,
+         double startSOC = CellParams::FULL_SOC);
 
-    void update(double current, double dt);   // advance SOC and temperature by dt seconds
-    double getTerminalVoltage() const;        // OCV - I * R
+    // current: A (positive = discharge); dt: s. Updates SOC (clamped 0-1) and temperature.
+    void update(double current, double dt);
+
+    // Returns terminal voltage in V: OCV - I * R.
+    double getTerminalVoltage() const;
+
+    // Returns open-circuit voltage in V.
     double getOCV() const;
-    double getResistance() const;             // may depend on temperature
+
+    // Returns internal resistance in ohms, adjusted for temperature.
+    double getResistance() const;
+
+    // Returns SOC as a fraction 0.0-1.0.
     double getSOC() const;
+
+    // Returns temperature in deg C.
     double getTemperature() const;
+
+    // Returns capacity in Ah.
     double getCapacity() const;
 
 private:

@@ -1,14 +1,12 @@
 // ocv_table.cpp - open-circuit voltage vs. SOC lookup table with linear interpolation (Kavi)
 #include "ocv_table.h"
+#include <iterator>
+#include "cell_params.h"
 
-// OcvTable (Kavi): Builds the OCV-SOC table (typical NMC curve at 25 C, placeholder for HG2 data).
-// Note: HG2-specific values from the McMaster C/20 test are listed as future work.
+// OcvTable (Kavi): Builds the OCV-SOC table from CellParams (typical NMC curve at 25 C).
 OcvTable::OcvTable()
-    : socPoints{0.00, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50,
-                0.60, 0.70, 0.80, 0.90, 0.95, 1.00},
-      
-        ocvValues{3.00, 3.30, 3.45, 3.55, 3.61, 3.66, 3.72,
-                3.80, 3.88, 3.97, 4.06, 4.12, 4.20} {}
+    : socPoints(std::begin(CellParams::OCV_SOC_POINTS), std::end(CellParams::OCV_SOC_POINTS)),
+      ocvValues(std::begin(CellParams::OCV_VOLTS), std::end(CellParams::OCV_VOLTS)) {}
 
 // OcvTable (Kavi): Returns the OCV at any SOC by linear interpolation of the table.
 double OcvTable::lookup(double soc) const {
