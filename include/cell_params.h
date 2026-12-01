@@ -21,11 +21,15 @@ inline constexpr double COOLING_COEFF_W_PER_K    = 0.1;   // heat lost per kelvi
 inline constexpr double THERMAL_CAPACITY_J_PER_K = 50.0;  // about 46 g x 1 J/(g*K)
 inline constexpr double AMBIENT_TEMP_C           = 25.0;  // default ambient temperature
 
-// OCV vs. SOC: typical NMC curve at 25 C (placeholder for HG2 test data)
+// OCV vs. SOC for the LG HG2 at 25 C, from the McMaster University C/20 discharge test
+// (Kollmeyer et al., LG 18650HG2 Li-ion Battery Data, Mendeley Data). Measured voltage
+// at 0.15 A plus the I*R drop (about 3 mV); SOC from amp-hours discharged.
+// The 100% point is the 4.20 V charge voltage (measured after rest: 4.179 V), so a
+// CC-CV charge to 4.20 V ends at 100% SOC.
 inline constexpr double OCV_SOC_POINTS[] = {0.00, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50,
                                             0.60, 0.70, 0.80, 0.90, 0.95, 1.00};
-inline constexpr double OCV_VOLTS[]      = {3.00, 3.30, 3.45, 3.55, 3.61, 3.66, 3.72,
-                                            3.80, 3.88, 3.97, 4.06, 4.12, 4.20};
+inline constexpr double OCV_VOLTS[]      = {2.803, 3.118, 3.278, 3.472, 3.568, 3.646, 3.725,
+                                            3.820, 3.921, 4.019, 4.081, 4.105, 4.200};
 
 // Input limits for T1 (Configure pack)
 inline constexpr int    MIN_SERIES_CELLS     = 1;
