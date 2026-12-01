@@ -4,15 +4,16 @@
 #include <cmath>
 #include <iomanip>
 #include <sstream>
+#include "control_params.h"
  
 // Protection (Drew): Sets the default warning and fault limits.
 Protection::Protection() : faulted(false) {
-    // Default limits for a typical Li-ion cell; adjust to match the cell parameters.
-    warningLimits[OVER_VOLTAGE]  = 4.25;  faultLimits[OVER_VOLTAGE]  = 4.30;  // V per cell
-    warningLimits[UNDER_VOLTAGE] = 3.00;  faultLimits[UNDER_VOLTAGE] = 2.70;  // V per cell
-    warningLimits[OVER_CURRENT]  = 5.0;   faultLimits[OVER_CURRENT]  = 7.5;   // A
-    warningLimits[OVER_TEMP]     = 45.0;  faultLimits[OVER_TEMP]     = 60.0;  // C
-    warningLimits[LOW_SOC]       = 0.10;  faultLimits[LOW_SOC]       = 0.05;  // fraction
+    using namespace ControlParams;  // limits are defined in control_params.h
+    warningLimits[OVER_VOLTAGE]  = OV_WARN_V;     faultLimits[OVER_VOLTAGE]  = OV_FAULT_V;
+    warningLimits[UNDER_VOLTAGE] = UV_WARN_V;     faultLimits[UNDER_VOLTAGE] = UV_FAULT_V;
+    warningLimits[OVER_CURRENT]  = OC_WARN_A;     faultLimits[OVER_CURRENT]  = OC_FAULT_A;
+    warningLimits[OVER_TEMP]     = OT_WARN_C;     faultLimits[OVER_TEMP]     = OT_FAULT_C;
+    warningLimits[LOW_SOC]       = LOW_SOC_WARN;  faultLimits[LOW_SOC]       = LOW_SOC_FAULT;
 }
  
 // Protection (Drew): Runs all five checks; latches the first fault and lists active warnings.
@@ -47,7 +48,7 @@ Protection::Level Protection::check(const Pack& pack, double current) {
  
         // Build a message like "Overvoltage FAULT: 4.31 V (limit 4.30 V)"
         double limit = overFault ? faultLimits[i] : warningLimits[i];
-        double scale = (i == LOW_SOC) ? 100.0 : 1.0;  // show SOC as a percent
+        double scale = (i == LOW_SOC) ? ControlParams::PERCENT_PER_UNIT : 1.0;  // show SOC as a percent
         std::ostringstream msg;
         msg << std::fixed << std::setprecision(2)
             << getCheckName(i) << (overFault ? " FAULT: " : " WARNING: ")
