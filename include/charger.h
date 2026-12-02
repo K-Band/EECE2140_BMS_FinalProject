@@ -1,5 +1,6 @@
 // charger.h - CC-CV charger (Drew)
 #pragma once
+#include "control_params.h"
 #include <string>
  
 class Pack;  // forward declaration; the full class is in pack.h
@@ -11,7 +12,9 @@ class Charger {
 public:
     enum Mode { CC, CV, DONE };
  
-    Charger(double ccAmps = 3.0, double cvVolts = 4.2, double cutoffAmps = 0.15);
+    Charger(double ccAmps = ControlParams::CHARGE_CURRENT_A,
+            double cvVolts = ControlParams::CV_VOLTAGE_V,
+            double cutoffAmps = ControlParams::CHARGE_CUTOFF_A);
  
     // Returns the current to apply this timestep (negative = charging).
     // Call once per timestep while charging.
