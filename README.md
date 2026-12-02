@@ -90,6 +90,47 @@ A sample drive-cycle style load profile is included: choose option 4, then 3, an
 - Units: volts, amps, amp-hours, seconds, degrees Celsius. Fixed 1 s time step.
 - Protection limits for voltage are per cell. A FAULT latches, opens the contactor, and must be reset in option 7.
 
+## Validation
+
+Simulated results checked against hand calculations (LG HG2 pack: 4 cells, 3.0 Ah, 20 mOhm, 25 C ambient).
+
+| Check | Hand calculation | Simulated | How to reproduce |
+|---|---|---|---|
+| Discharge time, 3 A from 100% to the 10% limit | 0.90 × 3.0 Ah ÷ 3 A = 0.90 h = 3240 s | 3240 s | Option 4 → 1 → 3 |
+| SOC after 360 s at 3 A | 1 − (3 A × 360 s ÷ 3600) ÷ 3.0 Ah = 0.90 | 0.90 | `make test` (test_model) |
+| Pack voltage at rest, full charge | 4 × 4.200 V = 16.800 V | 16.800 V | Option 1 (defaults) |
+| Cell temperature at the end of a 3 A discharge | Steady state: 25 C + I²R / k = 25 + (3² × 0.0196) / 0.1 = 26.8 C | 26.8 C | Option 4 → 1 → 3, then option 2 |
+| Cell terminal voltage at 10% SOC under 3 A | OCV − I·R = 3.278 V − 3 A × 0.0196 Ω = 3.219 V | 3.219 V | Option 4 → 1 → 3, then option 2 |
+
+The resistance is 0.0196 Ω rather than 0.020 Ω because it drops about 1% per degree above 25 C, and the cell is near 26.8 C. The thermal time constant is C_th / k = 50 / 0.1 = 500 s, so a 3240 s discharge runs about 6.5 time constants and reaches steady state.
+
+## Plotting a Run
+
+Option 9 logs every time step to a CSV file, which can be charted in Excel or Google Sheets.
+
+1. Run `./bms`, choose **9**, and enter `0` to log to `bms_log.csv`.
+2. Run a charge (option 3) or discharge (option 4).
+3. Choose **9** again to stop logging, then **0** to exit.
+4. Open `bms_log.csv`. Its columns are:
+
+| Column | Unit |
+|---|---|
+| Time | s |
+| Voltage | V (pack) |
+| Current | A (positive = discharge) |
+| SOC | fraction 0–1 (true) |
+| EstimatedSOC | fraction 0–1 (coulomb-counted with sensor noise) |
+| Temperature | C (hottest cell) |
+| Faulted | 0 or 1 |
+
+5. Insert a line chart with **Time** on the x-axis and one of the other columns as the series. Useful charts: Voltage vs. Time, SOC and EstimatedSOC together vs. Time, and Temperature vs. Time.
+
+Example: pack voltage, cell temperature, and SOC error over time for a 7A discharge on a default battery pack.
+
+![Pack voltage vs. time](docs/figures/7ADisch_VvsT.png)
+![Cell temperature vs. time](docs/figures/7ADisch_TempvsT.png)
+![SOC Error vs. time](docs/figures/7ADisch_SocEvsT.png)
+
 ## Project Structure
 
 ```
@@ -120,3 +161,4 @@ EECE2140_BMS_FinalProject/
 - Work on a feature branch and merge through a pull request reviewed by another member.
 - `make` must build with zero warnings and `make test` must pass before a pull request is merged.
 - Bugs found in testing are tracked as GitHub Issues.
+- GitHub Actions builds every pull request with `-Wall -Wextra -Werror` and runs `make test`; a pull request can't merge unless this check passes.
