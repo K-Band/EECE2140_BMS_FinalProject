@@ -12,7 +12,9 @@
 #include "protection.h"
 #include "contactor.h"
 #include "event_log.h"
+#include "control_params.h"
 
+using namespace ControlParams;
 using namespace std;
 
 // T3-T7 helper (Drew): Reads a number; on bad input clears it and returns false.
@@ -51,7 +53,7 @@ void chargeCycle(Simulator& sim)
     double cvStartTime = -1.0;  // stays negative if CV never starts
 
     // Safety limit: 48 hours of simulated time
-    const long maxSteps = static_cast<long>(48.0 * 3600.0 / sim.getTimestep());
+    const long maxSteps = static_cast<long>(MAX_CHARGE_HOURS * SECONDS_PER_HOUR / sim.getTimestep());
     long steps = 0;
 
     cout << "Charging..." << endl;
@@ -68,7 +70,7 @@ void chargeCycle(Simulator& sim)
 
     events.add(sim.getTime(), "Charge cycle ended");
 
-    double minutes = (sim.getTime() - startTime) / 60.0;
+    double minutes = (sim.getTime() - startTime) / SECONDS_PER_MINUTE;
 
     cout << fixed << setprecision(1);
     cout << "\n--- Charge summary ---" << endl;
@@ -81,10 +83,10 @@ void chargeCycle(Simulator& sim)
     }
     cout << "Time: " << minutes << " min";
     if (cvStartTime >= 0.0) {
-        cout << " (CV started at " << (cvStartTime - startTime) / 60.0 << " min)";
+        cout << " (CV started at " << (cvStartTime - startTime) / SECONDS_PER_MINUTE << " min)";
     }
     cout << endl;
-    cout << "SOC: " << startSOC * 100.0 << "% -> " << pack.getSOC() * 100.0 << "%" << endl;
+    cout << "SOC: " << startSOC * PERCENT_PER_UNIT << "% -> " << pack.getSOC() * PERCENT_PER_UNIT << "%" << endl;
     cout << setprecision(3);
     cout << "Energy added: " << energy.getWhIn() - startWhIn << " Wh" << endl;
 }
@@ -97,9 +99,9 @@ void showSOC(Simulator& sim)
 
     cout << fixed << setprecision(2);
     cout << "\n--- SOC estimate vs. true SOC ---" << endl;
-    cout << "True SOC:      " << setw(7) << trueSOC * 100.0 << " %" << endl;
-    cout << "Estimated SOC: " << setw(7) << estimator.getEstimate() * 100.0 << " %" << endl;
-    cout << "Error:         " << setw(7) << estimator.getError(trueSOC) * 100.0 << " %" << endl;
+    cout << "True SOC:      " << setw(7) << trueSOC * PERCENT_PER_UNIT << " %" << endl;
+    cout << "Estimated SOC: " << setw(7) << estimator.getEstimate() * PERCENT_PER_UNIT << " %" << endl;
+    cout << "Error:         " << setw(7) << estimator.getError(trueSOC) * PERCENT_PER_UNIT << " %" << endl;
     cout << "(Negative error means the estimate is below the true SOC.)" << endl;
 }
 
@@ -137,7 +139,7 @@ static void printLimits(Protection& prot)
     cout << left << setw(22) << "Check"
          << right << setw(7) << "Warning" << "     " << setw(7) << "Fault" << endl;
     for (int i = 0; i < Protection::NUM_CHECKS; i++) {
-        double scale = (i == Protection::LOW_SOC) ? 100.0 : 1.0;  // show SOC as a percent
+        double scale = (i == Protection::LOW_SOC) ? PERCENT_PER_UNIT : 1.0;  // show SOC as a percent
         double warn = prot.getLimit(i, Protection::WARNING) * scale;
         double fault = prot.getLimit(i, Protection::FAULT) * scale;
         string label = to_string(i + 1) + ". " + Protection::getCheckName(i);
@@ -202,7 +204,7 @@ void setThresholds(Simulator& sim)
                 bool isSOC = (index == Protection::LOW_SOC);
                 cout << "New value" << (isSOC ? " (percent)" : "") << ": ";
                 if (!readNumber(value)) break;
-                if (isSOC) value /= 100.0;  // stored as a fraction
+                if (isSOC) value /= PERCENT_PER_UNIT;  // stored as a fraction
 
                 Protection::Level lvl = (level == 1) ? Protection::WARNING : Protection::FAULT;
                 if (!prot.setLimit(index, lvl, value)) {
