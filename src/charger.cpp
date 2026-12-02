@@ -1,6 +1,7 @@
 // charger.cpp - CC-CV charger (Drew)
 #include "charger.h"
 #include "pack.h"
+using namespace ControlParams; // for the default values
  
 // Charger (Drew): Stores the CC current, CV voltage, and cutoff current; starts in CC mode.
 Charger::Charger(double ccAmps, double cvVolts, double cutoffAmps)
@@ -12,7 +13,6 @@ Charger::Charger(double ccAmps, double cvVolts, double cutoffAmps)
  
 // Charger (Drew): Returns this step's charge current (negative) from the CC-CV state machine.
 double Charger::getChargeCurrent(const Pack& pack) {
-    const double cvGain = 5.0;  // A per V; lower this if CV oscillates
  
     if (mode == DONE) {
         return 0.0;
@@ -31,7 +31,7 @@ double Charger::getChargeCurrent(const Pack& pack) {
  
     // CV: nudge the current so the highest cell holds at cvVoltage.
     // Above target -> reduce current. Below target -> raise it (capped at ccCurrent).
-    current -= cvGain * (vMax - cvVoltage);
+    current -= CV_GAIN_A_PER_V * (vMax - cvVoltage);
     if (current > ccCurrent) current = ccCurrent;
     if (current < 0.0)       current = 0.0;
  
