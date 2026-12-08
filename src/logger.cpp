@@ -1,8 +1,9 @@
 // logger.cpp - per-time-step CSV data logger (Anthony)
 #include "logger.h"
+#include "sim_params.h"
 
 // Logger (Anthony): Creates a disabled logger with the default file name.
-Logger::Logger() : enabled(false), fileName("bms_log.csv") {}
+Logger::Logger() : enabled(false), fileName(SimParams::DEFAULT_LOG_FILE) {}
 
 // Logger (Anthony): Closes the log file if it is still open.
 Logger::~Logger()

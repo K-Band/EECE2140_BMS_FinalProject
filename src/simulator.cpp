@@ -5,6 +5,7 @@
 #include <cmath>
 
 using namespace std;
+using namespace SimParams;
 
 
 // Simulator (Anthony): Creates every subsystem and starts the clock at 0 s.
@@ -39,8 +40,7 @@ void Simulator::runCharge()
     }
 
     double startTime = time;
-    double maxTime = 14400.0;
-    double nextPrint = time + 60.0;
+    double maxTime = MAX_CHARGE_TIME_S;
 
     eventLog.add(time, "Charge cycle started");
 
@@ -71,17 +71,6 @@ void Simulator::runCharge()
 
         // Update battery and other systems
         step(current);
-
-        // Print status every 60 seconds
-        if (time >= nextPrint)
-        {
-            cout << "\nCharger Mode: "
-                 << charger.getModeName() << endl;
-
-            printStatusLine();
-
-            nextPrint = time + 60.0;
-        }
 
         if (protection.isFaulted())
         {
@@ -133,7 +122,7 @@ void Simulator::runDischarge()
 
     // Maximum simulation time is 4 hours
     double startTime = time;
-    double maxTime = 14400.0;
+    double maxTime = MAX_DISCHARGE_TIME_S;
 
     eventLog.add(time, "Discharge cycle started");
 
@@ -149,7 +138,7 @@ void Simulator::runDischarge()
         if (pack.getSOC() <= socLimit)
         {
             cout << "\nDischarge completed." << endl;
-            cout << "Battery reached the low-SOC limit (" << fixed << setprecision(1) << socLimit * 100.0 << "%)." << endl;
+            cout << "Battery reached the low-SOC limit (" << fixed << setprecision(1) << socLimit * CellParams::PERCENT_PER_UNIT << "%)." << endl;
             break;
         }
 
@@ -261,14 +250,14 @@ void Simulator::printStatusLine() const
     cout << "Time: " << time << " s" << endl;
     cout << "Voltage: " << pack.getVoltage() << " V" << endl;
     cout << "Current: " << lastCurrent << " A" << endl;
-    cout << "SOC: " << pack.getSOC() * 100.0 << "%" << endl;
+    cout << "SOC: " << pack.getSOC() * CellParams::PERCENT_PER_UNIT << "%" << endl;
     cout << "Temperature: " << pack.getMaxTemperature() << " C" << endl;
 
     cout << "SOC: [";
 
-    int bars = static_cast<int>(pack.getSOC() * 20);
+    int bars = static_cast<int>(pack.getSOC() * SOC_BAR_WIDTH);
 
-    for (int i = 0; i < 20; i++)
+    for (int i = 0; i < SOC_BAR_WIDTH; i++)
     {
         if (i < bars)
         {
