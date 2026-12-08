@@ -13,9 +13,16 @@ struct Event {
 // Timestamped record of warnings, faults, and charge/discharge events.
 class EventLog {
 public:
+    // time: s; message: event text. Adds one timestamped event.
     void add(double time, const std::string& message);
+
+    // Prints every event with its time in s.
     void print() const;
+
+    // Removes all events.
     void clear();
+
+    // Returns the number of events.
     int size() const;
 
 private:

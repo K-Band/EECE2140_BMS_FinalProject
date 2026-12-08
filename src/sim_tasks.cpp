@@ -1,10 +1,12 @@
 // sim_tasks.cpp - menu tasks T4, T8, T9, T10, T0 (Anthony)
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <limits>
 #include <fstream>
 #include "tasks.h"
 #include "simulator.h"
+#include "sim_params.h"
 
 using namespace std;
 
@@ -166,7 +168,7 @@ void toggleLog(Simulator& sim)
 
         if (filename == "0")
         {
-            filename = "bms_log.csv";
+            filename = SimParams::DEFAULT_LOG_FILE;
         }
 
         // Check if the file already exists
@@ -230,10 +232,12 @@ void runScenario(Simulator& sim)
     cout << "\nInitial battery status:" << endl;
     sim.printStatusLine();
 
-    // Set current to 3 A for the demonstration
-    sim.getLoadProfile().setConstant(3.0);
+    // Constant-current discharge at the demo current
+    sim.getLoadProfile().setConstant(SimParams::DEMO_CURRENT_A);
 
-    cout << "\nRunning discharge at 3 A..." << endl;
+    ostringstream demoLine;
+    demoLine << "\nRunning discharge at " << SimParams::DEMO_CURRENT_A << " A...";
+    cout << demoLine.str() << endl;
     sim.runDischarge();
 
     cout << "\nEvent Log:" << endl;

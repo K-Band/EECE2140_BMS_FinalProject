@@ -1,6 +1,7 @@
 // load_profile.cpp - constant, pulsed, and CSV discharge current profiles (Anthony)
 
 #include "load_profile.h"
+#include "sim_params.h"
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -12,10 +13,10 @@ using namespace std;
 // LoadProfile (Anthony): Starts with a 3 A constant-current profile.
 LoadProfile::LoadProfile()
     : type(ProfileType::CONSTANT),
-      constantCurrent(3.0),
-      pulseHigh(6.0),
-      pulseLow(1.0),
-      pulsePeriod(20.0)
+      constantCurrent(SimParams::DEFAULT_CONSTANT_CURRENT_A),
+      pulseHigh(SimParams::DEFAULT_PULSE_HIGH_A),
+      pulseLow(SimParams::DEFAULT_PULSE_LOW_A),
+      pulsePeriod(SimParams::DEFAULT_PULSE_PERIOD_S)
 {
 }
 
